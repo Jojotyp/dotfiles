@@ -9,6 +9,38 @@
 ## PATH="$PATH:$[VAR]/[REST_PATH]
 ############################
 
+# Add PATH entries idempotently so re-sourcing the shell configuration does
+# not prepend or append the same directory again.
+_dotfiles_path_contains() {
+    case ":${PATH-}:" in
+        *":${1}:"*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+_dotfiles_path_prepend() {
+    _dotfiles_path_contains "$1" || PATH="$1${PATH:+:$PATH}"
+    export PATH
+}
+
+_dotfiles_path_append() {
+    _dotfiles_path_contains "$1" || PATH="${PATH:+$PATH:}$1"
+    export PATH
+}
+
+_dotfiles_path_deduplicate() {
+    PATH=$(printf '%s' "${PATH-}" | awk -v RS=: '
+        !seen[$0]++ {
+            if (unique_count > 0) {
+                printf ":"
+            }
+            printf "%s", $0
+            unique_count++
+        }
+    ')
+    export PATH
+}
+
 # Set Flatpak application paths to show them in desktop environment
 if [ -z "${XDG_DATA_DIRS-}" ]; then
     XDG_DATA_DIRS="/usr/local/share:/usr/share"
@@ -21,33 +53,33 @@ export XDG_DATA_DIRS
 # PATH & OTHER VARIABLES #
 # include system binaries for user
 if [ -d "/sbin" ]; then
-    export PATH="/sbin:$PATH"
+    _dotfiles_path_prepend "/sbin"
 fi
 
 # include system binaries for user
 if [ -d "/usr/sbin" ]; then
-    export PATH="/usr/sbin:$PATH"
+    _dotfiles_path_prepend "/usr/sbin"
 fi
 
 # include system binaries for user
 if [ -d "/usr/local/lib" ]; then
-    export PATH="/usr/local/lib:$PATH"
+    _dotfiles_path_prepend "/usr/local/lib"
 fi
 
 # user's private bin if it exists
 if [ -d "$HOME/bin" ]; then
-    export PATH="$HOME/bin:$PATH"
+    _dotfiles_path_prepend "$HOME/bin"
 fi
 
 # user's private bin if it exists
 if [ -d "$HOME/.local/bin" ]; then
-    export PATH="$HOME/.local/bin:$PATH"
+    _dotfiles_path_prepend "$HOME/.local/bin"
 fi
 
 # Individual programs, binaries or configs
 ## Android Studio
 if [ -d "/opt/android-studio/bin" ]; then
-    export PATH="/opt/android-studio/bin:$PATH"
+    _dotfiles_path_prepend "/opt/android-studio/bin"
 fi
 
 ## Android platform-tools
@@ -65,16 +97,16 @@ if [ -n "$_android_sdk" ]; then
   export ANDROID_SDK_ROOT="$_android_sdk"
 
   # Add to PATH only if the directory exists
-  [ -d "$ANDROID_HOME/platform-tools" ] && export PATH="$PATH:$ANDROID_HOME/platform-tools"
-  [ -d "$ANDROID_HOME/emulator" ] && export PATH="$PATH:$ANDROID_HOME/emulator"
+  [ -d "$ANDROID_HOME/platform-tools" ] && _dotfiles_path_append "$ANDROID_HOME/platform-tools"
+  [ -d "$ANDROID_HOME/emulator" ] && _dotfiles_path_append "$ANDROID_HOME/emulator"
 
   # cmdline-tools: prefer latest, but also accept a versioned folder
   if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
-    export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
+    _dotfiles_path_append "$ANDROID_HOME/cmdline-tools/latest/bin"
   else
     # pick first versioned cmdline-tools directory if present
     for v in "$ANDROID_HOME/cmdline-tools"/*/bin; do
-      [ -d "$v" ] && export PATH="$PATH:$v" && break
+      [ -d "$v" ] && _dotfiles_path_append "$v" && break
     done
   fi
 fi
@@ -133,13 +165,13 @@ fi
 
 ## IntelliJ IDEA
 if [ -d "$HOME/.local/share/applications" ]; then
-    export PATH="$HOME/.local/share/applications:$PATH"
+    _dotfiles_path_prepend "$HOME/.local/share/applications"
 fi
 
 ## Imagick
 if [ -d "/opt/ImageMagick" ]; then
     export MAGICK_HOME="/opt/ImageMagick"
-    export PATH="$MAGICK_HOME/bin:$PATH"
+    _dotfiles_path_prepend "$MAGICK_HOME/bin"
     LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$MAGICK_HOME/lib"
     export LD_LIBRARY_PATH
 fi
@@ -151,7 +183,7 @@ if command -v /usr/libexec/java_home >/dev/null 2>&1; then
   _JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || /usr/libexec/java_home 2>/dev/null)"
   if [ -n "$_JAVA_HOME" ] && [ -d "$_JAVA_HOME" ]; then
     export JAVA_HOME="$_JAVA_HOME"
-    export PATH="$JAVA_HOME/bin:$PATH"
+    _dotfiles_path_prepend "$JAVA_HOME/bin"
   fi
   unset _JAVA_HOME
 
@@ -161,7 +193,7 @@ elif [ -d "/usr/lib/jvm" ]; then
     _JAVA_BIN="$(readlink -f /usr/bin/java 2>/dev/null)"
     if [ -n "$_JAVA_BIN" ]; then
       export JAVA_HOME="$(dirname "$(dirname "$_JAVA_BIN")")"
-      export PATH="$JAVA_HOME/bin:$PATH"
+      _dotfiles_path_prepend "$JAVA_HOME/bin"
     fi
     unset _JAVA_BIN
   fi
@@ -204,10 +236,15 @@ export OPENSSL_ROOT_DIR="/usr/"
 
 ## PhpStorm
 if [ -d "/opt/PhpStorm" ]; then
-    export PATH="/opt/PhpStorm/bin:$PATH"
+    _dotfiles_path_prepend "/opt/PhpStorm/bin"
 fi
 
 ## Toolbox
 if [ -d "$HOME/.local/share/JetBrains/Toolbox/scripts" ]; then
-    export PATH="$HOME/.local/share/JetBrains/Toolbox/scripts:$PATH"
+    _dotfiles_path_prepend "$HOME/.local/share/JetBrains/Toolbox/scripts"
 fi
+
+# Tools sourced above (for example Homebrew, Cargo or nvm) may also update PATH.
+# Keep the first occurrence of every entry and remove any duplicates they left.
+_dotfiles_path_deduplicate
+unset -f _dotfiles_path_contains _dotfiles_path_prepend _dotfiles_path_append _dotfiles_path_deduplicate
