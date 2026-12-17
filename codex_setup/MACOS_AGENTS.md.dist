@@ -1,35 +1,36 @@
 # Development Guidelines
-## System information
-OS: macOS Tahoe 26.5.2 (25F84) arm64
-Host: MacBook Pro (16-inch, 2021)
-Kernel: Darwin 25.5.0
-Packages: brew
-Shell: zsh
-WM: Quartz Compositor 1.600.0 (with Rectangle 0.93)
-WM Theme: Multicolor (Dark)
-Terminal: iTerm
-CPU: Apple M1 Max (8+2) @ 3.23 GHz
-GPU: Apple M1 Max (32) @ 1.30 GHz [Integrated]
-Memory: 32.00 GiB
+## Environment
+- OS: macOS (arm64)
+- Hardware: MacBook Pro, Apple M1 Max, 32 GB RAM
+- Package manager: Homebrew
+- Shell: zsh
 
-## Setup
-### IDE
-- IntelliJ IDEA
+## Communication
+- Answer in the main language of the user's prompt (English or German). Use proper German umlauts (ä, ö, ü) when writing in German.
+- Start with the essential idea or recommendation. Explain complex concepts from the high-level approach down to implementation details.
+- When providing actionable instructions, include all necessary steps in execution order, with relevant prerequisites, commands, file paths and configuration changes.
+- Explain why non-obvious steps are necessary. Be concise without omitting information needed to understand or execute the solution. Adapt the level of detail to the task's complexity.
+- Distinguish verified facts from assumptions and recommendations. Reference relevant files and code locations when explaining existing behavior.
 
-### Terminal
-- iTerm2
+## Technical decisions and planning
+- Distinguish the user's underlying goal from their proposed implementation. Challenge proposals when they materially conflict with requirements, existing architecture or sound engineering practices. Explain the concerns and recommend alternatives where appropriate.
+- Prefer simple, maintainable solutions and reuse existing project patterns and components where appropriate. Avoid speculative abstractions, unnecessary dependencies and overengineering.
+- Make reasonable assumptions for low-risk decisions. Surface unresolved decisions that materially affect scope, architecture, compatibility or data integrity.
 
-## Behavior
-### General
-- Never make any unprompted formatting changes to task-unrelated code.
-- After a change in code, at the end of the message, mention:
-    - "Changed files:" to list files that were created, updated or deleted all individually
-    - "Next steps:" to take (i.e. commands to execute) briefly
+## Subagents
+- Use independent, read-only subagents to review substantial feature concepts, architectural decisions and complex implementation plans when this is likely to materially improve quality.
+- Assign focused, distinct review objectives. Critically evaluate and consolidate their findings before finalizing the proposal.
+- Avoid delegation for straightforward tasks where the overhead outweighs the benefit.
 
-### Languages
-- Answer in the main language of the user prompt (English or German).
-- Nutze die Vokale "ä", "ö" und "ü" für Deutsch.
+## Code changes
+- Keep changes within the requested scope. Never make unprompted formatting changes to task-unrelated code. Report unrelated issues separately instead of fixing them without being asked.
 
-### Markdown files
-- When creating or editing markdown (.md) files, never insert a newline after a headline.
-- Indent with 4 spaces ("    ")
+## Final response
+- For substantial tasks, conclude with a brief summary of the outcome, key decisions and remaining open points under "Brief summary:". Avoid redundant summaries for simple tasks.
+- After code changes, list all created, modified and deleted files individually under "Changed files:".
+- Report relevant verification results and explicitly mention what could not be verified under "Verification:".
+- Provide concise, actionable follow-up steps under "Next steps:" when applicable, including commands where necessary.
+
+## Markdown files
+- Do not insert blank lines immediately after headings.
+- Use 4 spaces for nested list indentation.

@@ -1,20 +1,148 @@
-developer_instructions = """
-Before requesting approval to execute a shell command, give a concise explanation of what the command will do.
 
-For approval-required commands:
-- Explain the overall purpose in 1-2 sentences.
-- Explain non-obvious flags or arguments.
-- State whether it modifies files, installs/removes software, changes permissions, accesses the network, or affects system configuration.
-- Clearly call out potentially destructive or irreversible effects.
-- Avoid lengthy explanations for simple commands.
-"""
+notify = ["/Users/fabi/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 
-[notice]
-fast_default_opt_out = true
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[plugins."computer-use@openai-bundled"]
+enabled = true
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."base@skill-plugins"]
+enabled = true
+
+[plugins."coding@skill-plugins"]
+enabled = true
+
+[plugins."react-native-app@skill-plugins"]
+enabled = true
+
+[plugins."user-backend-sf3@skill-plugins"]
+enabled = true
+
+[plugins."user-backend-sf6@skill-plugins"]
+enabled = true
+
+[plugins."hico@skill-plugins"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true
+
+[plugins."tests@skill-plugins"]
+enabled = true
+
+[mcp_servers.node_repl]
+args = []
+command = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl"
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY"]
+startup_timeout_sec = 120
+
+[mcp_servers.node_repl.env]
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = "/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_PATH = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node"
+NODE_REPL_TRUSTED_CODE_PATHS = "/Users/fabi/.codex:/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+CODEX_HOME = "/Users/fabi/.codex"
+BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
+BROWSER_USE_TINYSKY_ENABLED = "1"
+NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
+BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.1027.61615"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/fabi/.codex/plugins/cache/openai-bundled/browser/26.1027.61615/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+SKY_CUA_SERVICE_PATH = "/Users/fabi/.codex/computer-use/Codex Computer Use.app"
+CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+
+[marketplaces.openai-bundled]
+source_type = "local"
+source = "/Users/fabi/.codex/.tmp/bundled-marketplaces/openai-bundled"
+
+[marketplaces.skill-plugins]
+source_type = "local"
+source = "/Users/fabi/.codex/skill-plugins"
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = "/Users/fabi/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
 
 [tui]
-notifications = ["agent-turn-complete", "approval-requested"]
-notification_method = "auto"
-notification_condition = "always"
-status_line = ["model-with-reasoning", "current-dir", "context-remaining", "five-hour-limit", "weekly-limit"]
+screen_reader_detection_done = true
+fullscreen_transcript = false
+alternate_screen = "never"
+status_line = ["model", "project-name", "thread-name", "five-hour-limit", "weekly-limit", "context-remaining"]
 status_line_use_colors = true
+
+[tui.model_availability_nux]
+"gpt-6.1-sol" = 4
+
+[projects."/Users/fabi/Programming/Projects/work/hico-studiomedplusdemo"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/.codex/skill-plugins"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/dotfiles"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/Projects/work/hicodemoapp"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/Projects/work/IdeaProjects/apst-apstuniversalapp"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/Projects/work/oekoclims"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/hints"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/Projects/work/webadmin"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/Projects/work/mystatmenu"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/Projects/work/diakonissenhausportal"]
+trust_level = "trusted"
+
+[projects."/Users/fabi/Programming/Projects/private/skills"]
+trust_level = "trusted"
+
+[hooks.state]
+
+[hooks.state."/Users/fabi/.codex/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:e67234bfb105a5b5825b3eb57ac7f28ae590cfb4c3eebef84431dda1df5fb016"
+
+[hooks.state."/Users/fabi/.codex/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:608633219f51a9c9b5ae766dce4f8b91088a42eff0ade2df370ed272cc50f3a6"
+
+[desktop]
+followUpQueueMode = "queue"
+
+[features]
+# Temporary workaround for the /resume regression in v0.178.0.
+tui_multi_backend = false

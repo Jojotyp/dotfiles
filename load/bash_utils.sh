@@ -3,29 +3,21 @@
 # This script provides utility functions for other scripts
 ############################
 
-# usage: confirm "YOUR_OPTIONAL_TEXT" && COMMAND (do something in case "&&" evaluates to true)
+# Usage: confirm [--default-yes] "Question"
 confirm() {
-    # call with a prompt string or use a default
-    read -r -p "${1:-Are you sure?} [y/N] " response
-    case "$response" in
-        [yY][eE][sS]|[yY]) 
-            true
-            ;;
-        *)
-            false
-            ;;
-    esac
-}
+    local choices="y/N" default_answer=n response
+    if [[ "${1:-}" == "--default-yes" ]]; then
+        choices="Y/n"
+        default_answer=y
+        shift
+    fi
 
-confirm_default_yes() {
-    # call with a prompt string or use a default
-    read -r -p "${1:-Are you sure?} [Y/n] " response
-    case "$response" in
-        [nN][oO]|[nN]) 
-            false
-            ;;
-        *)
-            true
-            ;;
-    esac
+    while read -r -p "${1:-Are you sure?} [$choices] " response; do
+        case "${response:-$default_answer}" in
+            y|yes|YES) return 0 ;;
+            n|no|NO) return 1 ;;
+            *) echo "Please enter y, n, yes, no, YES or NO." >&2 ;;
+        esac
+    done
+    return 1
 }

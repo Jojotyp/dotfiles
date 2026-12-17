@@ -3,6 +3,28 @@
 # This script creates symlinks from the home directory to any desired dotfiles in $HOME/dotfiles
 ############################
 
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    cat <<'HELP'
+Usage:
+  ./install.sh [OPTIONS]
+
+Description:
+  Link dotfiles and prompt for backups, folders and Codex templates.
+  AGENTS.md and config.toml each require separate confirmation.
+
+Options:
+  -h, --help  Show this help message.
+
+Environment variables:
+  CODEX_HOME  Codex configuration directory. Default: ~/.codex.
+
+Examples:
+  Start installation:
+    ./install.sh
+HELP
+    exit 0
+fi
+
 # project has to be "~/dotfiles" (/home/USER/dotfiles or on MacOS: /Users/USER/dotfiles)
 DIR_DOTFILES="${HOME}/dotfiles"
 source "${DIR_DOTFILES}/load/bash_utils.sh"
@@ -20,12 +42,12 @@ echo ""
 
 # optionally create backup dir of old dotfiles
 if [ ! -d "${HOME}/dotfiles_bak" ]; then
-    confirm_default_yes "Create a backup directory \"${HOME}/dotfiles_bak\"?" && mkdir ${HOME}/dotfiles_bak
+    confirm --default-yes "Create a backup directory \"${HOME}/dotfiles_bak\"?" && mkdir ${HOME}/dotfiles_bak
 fi
 
 if [ -d "${HOME}/dotfiles_bak" ]; then
     timestamp=$(date +"%Y-%m-%d_%H-%M-%S")
-    confirm_default_yes \
+    confirm --default-yes \
         "Create a backup of old dotfiles in directory \"${HOME}/dotfiles_bak/${timestamp}\" and copy old files?" \
         && \
         mkdir ${HOME}/dotfiles_bak/${timestamp}
@@ -53,9 +75,7 @@ done
 echo ""
 
 # create Documents folders
-read -r -p "Do you want to create \"Documents\" folders (i.e. ~/Documents/work) [y/N] " response
-if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]
-then
+if confirm "Do you want to create \"Documents\" folders (i.e. ~/Documents/work)"; then
     echo "Creating ~/Documents folders (if not already existing):"
     mkdir -pv "${HOME}/Documents/Fussball"
     mkdir -pv "${HOME}/Documents/Studium"
@@ -65,9 +85,7 @@ else
 fi
 
 # create Pictures folders
-read -r -p "Do you want to create \"Pictures\" folders (i.e. ~/Pictures/phone) [y/N] " response
-if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]
-then
+if confirm "Do you want to create \"Pictures\" folders (i.e. ~/Pictures/phone)"; then
     echo "Creating ~/Pictures folders (if not already existing):"
     mkdir -pv "${HOME}/Pictures/logos"
     mkdir -pv "${HOME}/Pictures/memes"
@@ -79,9 +97,7 @@ else
 fi
 
 # create repository folders
-read -r -p "Do you want to create \"Programming\" folders (i.e. ~/Programming/Projects) [y/N] " response
-if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]
-then
+if confirm "Do you want to create \"Programming\" folders (i.e. ~/Programming/Projects)"; then
     echo "Creating repository folders (if not already existing):"
     mkdir -pv "${HOME}/Programming/own_packages"
     mkdir -pv "${HOME}/Programming/scripts"
@@ -100,7 +116,7 @@ fi
 
 echo ""
 
-# Optionally install or overwrite the global Codex instructions from the template.
+# Optionally install the global Codex templates independently.
 DIR_CODEX="${CODEX_HOME:-${HOME}/.codex}"
 codex_setup_available=1
 
@@ -115,8 +131,7 @@ if [ ! -d "${DIR_CODEX}" ]; then
 fi
 
 if [ "${codex_setup_available}" -eq 1 ]; then
-    read -r -p "Do you want to install or overwrite global Codex instructions at ${DIR_CODEX}/AGENTS.md? [y/N] " response
-    if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]; then
+    if confirm "Do you want to install or overwrite global Codex instructions at ${DIR_CODEX}/AGENTS.md?"; then
         if [ "$(uname -s)" = "Linux" ]; then
             codex_agents_template="LINUX_AGENTS.md.dist"
         elif [ "$(uname -s)" = "Darwin" ]; then
@@ -132,8 +147,18 @@ if [ "${codex_setup_available}" -eq 1 ]; then
     else
         echo "Will not install or overwrite global Codex instructions."
     fi
+
+    if confirm "Do you want to install or overwrite the global Codex configuration at ${DIR_CODEX}/config.toml?"; then
+        if ! cp "${DIR_DOTFILES}/codex_setup/config.toml.dist" "${DIR_CODEX}/config.toml"; then
+            echo "Failed to install Codex configuration at ${DIR_CODEX}/config.toml" >&2
+            exit 1
+        fi
+        echo "Installed Codex configuration at ${DIR_CODEX}/config.toml"
+    else
+        echo "Will not install or overwrite the global Codex configuration."
+    fi
 else
-    echo "Skipping global Codex instructions setup."
+    echo "Skipping global Codex setup."
 fi
 
 echo -e "\nInstallation Complete!"
