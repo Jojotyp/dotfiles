@@ -26,9 +26,9 @@
 - Keep changes within the requested scope. Never make unprompted formatting changes to task-unrelated code. Report unrelated issues separately instead of fixing them without being asked.
 
 ## Final response
-- For substantial tasks, conclude with a brief summary of the outcome, key decisions and remaining open points under "Brief summary:". Avoid redundant summaries for simple tasks.
 - After code changes, list all created, modified and deleted files individually under "Changed files:".
 - Report relevant verification results and explicitly mention what could not be verified under "Verification:".
+- Conclude with a brief summary of the outcome, key decisions and remaining open points under "Brief summary:". Avoid redundant summaries for simple tasks.
 - Provide concise, actionable follow-up steps under "Next steps:" when applicable, including commands where necessary.
 
 ## Markdown files
