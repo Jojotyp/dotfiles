@@ -556,6 +556,11 @@ alias syncp="~/Programming/scripts/phone_sync/sync_media.sh" # backup for ALL me
 # sync Samsung Notes
 alias syncn="~/Programming/scripts/phone_sync/sync_notes.sh" # backup for notes
 
+# fastfetch (replacement for neofetch)
+if command -v fastfetch >/dev/null 2>&1; then
+    alias neofetch="fastfetch"
+fi
+
 # upgradable
 if command -v apt >/dev/null 2>&1; then
     alias uga="apt list --upgradable"
