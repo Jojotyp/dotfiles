@@ -178,8 +178,7 @@ if [ ! -f "${DIR_CODEX}/AGENTS.md" ]; then
 fi
 
 if [ "${antigravity_setup_available}" -eq 1 ]; then
-    read -r -p "Do you want to symlink global Antigravity instructions at ${DIR_ANTIGRAVITY}/AGENTS.md -> ${DIR_CODEX}/AGENTS.md? [y/N] " response
-    if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]; then
+    if confirm "Do you want to symlink global Antigravity instructions at ${DIR_ANTIGRAVITY}/AGENTS.md -> ${DIR_CODEX}/AGENTS.md?"; then
         mkdir -p "${DIR_ANTIGRAVITY}"
         ln -sf "${DIR_CODEX}/AGENTS.md" "${DIR_ANTIGRAVITY}/AGENTS.md"
         echo "Linked Antigravity instructions at ${DIR_ANTIGRAVITY}/AGENTS.md -> ${DIR_CODEX}/AGENTS.md"
