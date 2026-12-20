@@ -18,12 +18,45 @@ _dotfiles_path_contains() {
     esac
 }
 
+_dotfiles_path_remove() {
+    [ -n "${1-}" ] || return 0
+    _dotfiles_new_path=""
+    _dotfiles_remaining="${PATH-}"
+    while [ -n "$_dotfiles_remaining" ]; do
+        case "$_dotfiles_remaining" in
+            *:*)
+                _dotfiles_entry="${_dotfiles_remaining%%:*}"
+                _dotfiles_remaining="${_dotfiles_remaining#*:}"
+                ;;
+            *)
+                _dotfiles_entry="$_dotfiles_remaining"
+                _dotfiles_remaining=""
+                ;;
+        esac
+        if [ -n "$_dotfiles_entry" ] && [ "$_dotfiles_entry" != "$1" ]; then
+            _dotfiles_new_path="${_dotfiles_new_path:+${_dotfiles_new_path}:}${_dotfiles_entry}"
+        fi
+    done
+    PATH="$_dotfiles_new_path"
+    unset _dotfiles_new_path _dotfiles_remaining _dotfiles_entry
+    export PATH
+}
+
 _dotfiles_path_prepend() {
+    [ -n "${1-}" ] || return 0
     _dotfiles_path_contains "$1" || PATH="$1${PATH:+:$PATH}"
     export PATH
 }
 
+_dotfiles_path_prioritize() {
+    [ -n "${1-}" ] || return 0
+    _dotfiles_path_remove "$1"
+    PATH="$1${PATH:+:$PATH}"
+    export PATH
+}
+
 _dotfiles_path_append() {
+    [ -n "${1-}" ] || return 0
     _dotfiles_path_contains "$1" || PATH="${PATH:+$PATH:}$1"
     export PATH
 }
@@ -51,29 +84,19 @@ export XDG_DATA_DIRS
 
 
 # PATH & OTHER VARIABLES #
-# include system binaries for user
+# include system binaries for user if missing (preserve existing order)
 if [ -d "/sbin" ]; then
-    _dotfiles_path_prepend "/sbin"
+    _dotfiles_path_append "/sbin"
 fi
 
-# include system binaries for user
+# include system binaries for user if missing (preserve existing order)
 if [ -d "/usr/sbin" ]; then
-    _dotfiles_path_prepend "/usr/sbin"
+    _dotfiles_path_append "/usr/sbin"
 fi
 
 # include system binaries for user
 if [ -d "/usr/local/lib" ]; then
     _dotfiles_path_prepend "/usr/local/lib"
-fi
-
-# user's private bin if it exists
-if [ -d "$HOME/bin" ]; then
-    _dotfiles_path_prepend "$HOME/bin"
-fi
-
-# user's private bin if it exists
-if [ -d "$HOME/.local/bin" ]; then
-    _dotfiles_path_prepend "$HOME/.local/bin"
 fi
 
 # Individual programs, binaries or configs
@@ -199,6 +222,12 @@ elif [ -d "/usr/lib/jvm" ]; then
   fi
 fi
 
+# Fall back to Android Studio's bundled JDK on Linux without a system Java.
+if [ -z "${JAVA_HOME:-}" ] && ! command -v java >/dev/null 2>&1 && [ -x /opt/android-studio/jbr/bin/java ]; then
+  export JAVA_HOME="/opt/android-studio/jbr"
+  _dotfiles_path_prepend "$JAVA_HOME/bin"
+fi
+
 
 ## nvm
 ## nvm (Linux + macOS/Homebrew)
@@ -244,7 +273,17 @@ if [ -d "$HOME/.local/share/JetBrains/Toolbox/scripts" ]; then
     _dotfiles_path_prepend "$HOME/.local/share/JetBrains/Toolbox/scripts"
 fi
 
+# Ensure user's private bin directories always take precedence over system
+# paths (even if the OS/session already added them later in PATH).
+if [ -d "$HOME/bin" ]; then
+    _dotfiles_path_prioritize "$HOME/bin"
+fi
+
+if [ -d "$HOME/.local/bin" ]; then
+    _dotfiles_path_prioritize "$HOME/.local/bin"
+fi
+
 # Tools sourced above (for example Homebrew, Cargo or nvm) may also update PATH.
 # Keep the first occurrence of every entry and remove any duplicates they left.
 _dotfiles_path_deduplicate
-unset -f _dotfiles_path_contains _dotfiles_path_prepend _dotfiles_path_append _dotfiles_path_deduplicate
+unset -f _dotfiles_path_contains _dotfiles_path_remove _dotfiles_path_prepend _dotfiles_path_prioritize _dotfiles_path_append _dotfiles_path_deduplicate

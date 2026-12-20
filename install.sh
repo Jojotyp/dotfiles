@@ -136,4 +136,33 @@ else
     echo "Skipping global Codex instructions setup."
 fi
 
+echo ""
+
+# Optionally link global Antigravity instructions to the global Codex AGENTS.md.
+DIR_ANTIGRAVITY="${HOME}/.gemini/config"
+antigravity_setup_available=1
+
+if ! command -v agy >/dev/null 2>&1 && [ ! -d "${DIR_ANTIGRAVITY}" ]; then
+    echo "Antigravity CLI (agy) is not installed and ${DIR_ANTIGRAVITY} does not exist."
+    antigravity_setup_available=0
+fi
+
+if [ ! -f "${DIR_CODEX}/AGENTS.md" ]; then
+    echo "Global Codex instructions at ${DIR_CODEX}/AGENTS.md do not exist."
+    antigravity_setup_available=0
+fi
+
+if [ "${antigravity_setup_available}" -eq 1 ]; then
+    read -r -p "Do you want to symlink global Antigravity instructions at ${DIR_ANTIGRAVITY}/AGENTS.md -> ${DIR_CODEX}/AGENTS.md? [y/N] " response
+    if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]; then
+        mkdir -p "${DIR_ANTIGRAVITY}"
+        ln -sf "${DIR_CODEX}/AGENTS.md" "${DIR_ANTIGRAVITY}/AGENTS.md"
+        echo "Linked Antigravity instructions at ${DIR_ANTIGRAVITY}/AGENTS.md -> ${DIR_CODEX}/AGENTS.md"
+    else
+        echo "Will not link global Antigravity instructions."
+    fi
+else
+    echo "Skipping global Antigravity instructions setup."
+fi
+
 echo -e "\nInstallation Complete!"
