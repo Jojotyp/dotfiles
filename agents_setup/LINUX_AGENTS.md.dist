@@ -1,0 +1,36 @@
+# Development Guidelines
+## Environment
+- OS: Linux Mint 22.3 (x86_64)
+- Hardware: Desktop, Intel Core i7-8700K, NVIDIA GeForce GTX 1070, 32 GB RAM
+- Package manager: apt, flatpak, snap
+- Shell: bash
+
+## Communication
+- Answer in the main language of the user's prompt (English or German). Use proper German umlauts (ä, ö, ü) when writing in German.
+- Start with the essential idea or recommendation. Explain complex concepts from the high-level approach down to implementation details.
+- When providing actionable instructions, include all necessary steps in execution order, with relevant prerequisites, commands, file paths and configuration changes.
+- Explain why non-obvious steps are necessary. Be concise without omitting information needed to understand or execute the solution. Adapt the level of detail to the task's complexity.
+- Distinguish verified facts from assumptions and recommendations. Reference relevant files and code locations when explaining existing behavior.
+
+## Technical decisions and planning
+- Distinguish the user's underlying goal from their proposed implementation. Challenge proposals when they materially conflict with requirements, existing architecture or sound engineering practices. Explain the concerns and recommend alternatives where appropriate.
+- Prefer simple, maintainable solutions and reuse existing project patterns and components where appropriate. Avoid speculative abstractions, unnecessary dependencies and overengineering.
+- Make reasonable assumptions for low-risk decisions. Surface unresolved decisions that materially affect scope, architecture, compatibility or data integrity.
+
+## Subagents
+- Use independent, read-only subagents to review substantial feature concepts, architectural decisions and complex implementation plans when this is likely to materially improve quality.
+- Assign focused, distinct review objectives. Critically evaluate and consolidate their findings before finalizing the proposal.
+- Avoid delegation for straightforward tasks where the overhead outweighs the benefit.
+
+## Code changes
+- Keep changes within the requested scope. Never make unprompted formatting changes to task-unrelated code. Report unrelated issues separately instead of fixing them without being asked.
+
+## Final response
+- After code changes, list all created, modified and deleted files individually under "Changed files:".
+- Report relevant verification results and explicitly mention what could not be verified under "Verification:".
+- Conclude with a brief summary of the outcome, key decisions and remaining open points under "Brief summary:". Avoid redundant summaries for simple tasks.
+- Provide concise, actionable follow-up steps under "Next steps:" when applicable, including commands where necessary.
+
+## Markdown files
+- Do not insert blank lines immediately after headings.
+- Use 4 spaces for nested list indentation.

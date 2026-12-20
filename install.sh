@@ -141,7 +141,7 @@ if [ "${codex_setup_available}" -eq 1 ]; then
             echo "Unsupported operating system. Skipping global Codex instructions setup."
         fi
         if [ -n "${codex_agents_template}" ]; then
-            cp "${DIR_DOTFILES}/codex_setup/${codex_agents_template}" "${DIR_CODEX}/AGENTS.md"
+            cp "${DIR_DOTFILES}/agents_setup/${codex_agents_template}" "${DIR_CODEX}/AGENTS.md"
             echo "Installed Codex instructions at ${DIR_CODEX}/AGENTS.md"
         fi
     else
@@ -149,7 +149,7 @@ if [ "${codex_setup_available}" -eq 1 ]; then
     fi
 
     if confirm "Do you want to install or overwrite the global Codex configuration at ${DIR_CODEX}/config.toml?"; then
-        if ! cp "${DIR_DOTFILES}/codex_setup/config.toml.dist" "${DIR_CODEX}/config.toml"; then
+        if ! cp "${DIR_DOTFILES}/agents_setup/config.toml.dist" "${DIR_CODEX}/config.toml"; then
             echo "Failed to install Codex configuration at ${DIR_CODEX}/config.toml" >&2
             exit 1
         fi
