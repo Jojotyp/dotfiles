@@ -144,6 +144,10 @@ unset _android_sdk
 #     export PATH="$PATH:$ANDROID_HOME/platform-tools"
 # fi
 
+## Antigravity CLI
+# Prevent German 'ß' from being translated to Alt+s (Option+s on US macOS layout)
+export AGY_CLI_MAC_OPTION_AS_ALT=0
+
 ## Homebrew (macOS)
 if [ -x /opt/homebrew/bin/brew ]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
