@@ -34,3 +34,8 @@
 ## Markdown files
 - Do not insert blank lines immediately after headings.
 - Use 4 spaces for nested list indentation.
+
+## Shell commands
+- Always place copyable shell commands in a dedicated fenced code block (e.g., `bash` or `zsh`) without a leading `$ ` prompt.
+- Never insert raw line breaks inside a single command.
+- Keep short commands on a single line, and split long commands cleanly onto shorter lines (under ~80 characters) using a trailing `\` so terminal line wrapping cannot break copy/paste.

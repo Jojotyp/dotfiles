@@ -11,12 +11,14 @@ Usage:
 Description:
   Link dotfiles and prompt for backups, folders and Codex templates.
   AGENTS.md and config.toml each require separate confirmation.
+  Optionally links the global AGENTS.md for Antigravity and Claude Code.
 
 Options:
   -h, --help  Show this help message.
 
 Environment variables:
-  CODEX_HOME  Codex configuration directory. Default: ~/.codex.
+  CODEX_HOME         Codex configuration directory. Default: ~/.codex.
+  CLAUDE_CONFIG_DIR  Claude Code configuration directory. Default: ~/.claude.
 
 Examples:
   Start installation:
@@ -187,6 +189,34 @@ if [ "${antigravity_setup_available}" -eq 1 ]; then
     fi
 else
     echo "Skipping global Antigravity instructions setup."
+fi
+
+echo ""
+
+# Optionally link global Claude Code instructions to the global Codex AGENTS.md.
+DIR_CLAUDE="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}"
+claude_setup_available=1
+
+if ! command -v claude >/dev/null 2>&1 && [ ! -d "${DIR_CLAUDE}" ]; then
+    echo "Claude Code (claude) is not installed and ${DIR_CLAUDE} does not exist."
+    claude_setup_available=0
+fi
+
+if [ ! -f "${DIR_CODEX}/AGENTS.md" ]; then
+    echo "Global Codex instructions at ${DIR_CODEX}/AGENTS.md do not exist."
+    claude_setup_available=0
+fi
+
+if [ "${claude_setup_available}" -eq 1 ]; then
+    if confirm "Do you want to symlink global Claude Code instructions at ${DIR_CLAUDE}/CLAUDE.md -> ${DIR_CODEX}/AGENTS.md?"; then
+        mkdir -p "${DIR_CLAUDE}"
+        ln -sf "${DIR_CODEX}/AGENTS.md" "${DIR_CLAUDE}/CLAUDE.md"
+        echo "Linked Claude Code instructions at ${DIR_CLAUDE}/CLAUDE.md -> ${DIR_CODEX}/AGENTS.md"
+    else
+        echo "Will not link global Claude Code instructions."
+    fi
+else
+    echo "Skipping global Claude Code instructions setup."
 fi
 
 echo -e "\nInstallation Complete!"
