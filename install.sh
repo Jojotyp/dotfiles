@@ -134,18 +134,11 @@ fi
 
 if [ "${codex_setup_available}" -eq 1 ]; then
     if confirm "Do you want to install or overwrite global Codex instructions at ${DIR_CODEX}/AGENTS.md?"; then
-        if [ "$(uname -s)" = "Linux" ]; then
-            codex_agents_template="LINUX_AGENTS.md.dist"
-        elif [ "$(uname -s)" = "Darwin" ]; then
-            codex_agents_template="MACOS_AGENTS.md.dist"
-        else
-            codex_agents_template=""
-            echo "Unsupported operating system. Skipping global Codex instructions setup."
+        if ! cp "${DIR_DOTFILES}/agents_setup/AGENTS.md.dist" "${DIR_CODEX}/AGENTS.md"; then
+            echo "Failed to install Codex instructions at ${DIR_CODEX}/AGENTS.md" >&2
+            exit 1
         fi
-        if [ -n "${codex_agents_template}" ]; then
-            cp "${DIR_DOTFILES}/agents_setup/${codex_agents_template}" "${DIR_CODEX}/AGENTS.md"
-            echo "Installed Codex instructions at ${DIR_CODEX}/AGENTS.md"
-        fi
+        echo "Installed Codex instructions at ${DIR_CODEX}/AGENTS.md"
     else
         echo "Will not install or overwrite global Codex instructions."
     fi
