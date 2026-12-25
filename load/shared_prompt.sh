@@ -75,7 +75,7 @@ if [ "$OS" = "Darwin" ]; then
     export LSCOLORS="exGxHxHxCxExExHxHxHxHx"
 else
     unset LS_COLORS
-    export LS_COLORS='di=38;5;27:ex=38;5;28:fi=38;5;255:ln=38;5;123:or=38;5;167'
+    export LS_COLORS='di=38;5;27:ex=38;5;28:fi=38;5;255:ln=38;5;123:or=38;5;167:ow=38;5;27;48;5;236'
 fi
 
 # Highlight the user name when logged in as root.
